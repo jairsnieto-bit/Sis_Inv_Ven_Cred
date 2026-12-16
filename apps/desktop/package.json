@@ -1,0 +1,14 @@
+{
+  "name": "@inventario-app/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación de escritorio Electron para Inventario App (pendiente de implementar)",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "echo 'Electron no implementado aún'",
+    "build": "echo 'Electron no implementado aún'",
+    "package": "echo 'Electron no implementado aún'"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
