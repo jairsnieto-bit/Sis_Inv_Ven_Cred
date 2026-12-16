@@ -1,0 +1,29 @@
+{
+  "name": "inventario-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de inventario, ventas, créditos y gestión de cartera",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:api": "npm run build --workspace=apps/api",
+    "build:shared": "npm run build --workspace=packages/shared",
+    "build": "npm run build:shared && npm run build:web && npm run build:api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "echo 'Lint no configurado aún'",
+    "clean": "rm -rf node_modules apps/*/node_modules apps/*/dist packages/*/node_modules packages/*/dist"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.7.0"
+  }
+}

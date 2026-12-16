@@ -1,0 +1,88 @@
+version: "3.8"
+
+# ============================================
+# Inventario App - Servicios de Infraestructura
+# ============================================
+# Uso:
+#   docker compose up -d     → Iniciar servicios
+#   docker compose down      → Detener servicios
+#   docker compose logs -f   → Ver logs
+# ============================================
+
+services:
+  # ------------------------------------------
+  # PostgreSQL - Base de datos principal
+  # ------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: inventario-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inventario_user
+      POSTGRES_PASSWORD: inventario_pass
+      POSTGRES_DB: inventario_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventario_user -d inventario_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - inventario-network
+
+  # ------------------------------------------
+  # Redis - Colas y caché
+  # ------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: inventario-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - inventario-network
+
+  # ------------------------------------------
+  # Redis Commander - UI para Redis (dev only)
+  # ------------------------------------------
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: inventario-redis-ui
+    restart: unless-stopped
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - inventario-network
+    profiles:
+      - tools
+
+# ============================================
+# Volúmenes
+# ============================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# ============================================
+# Redes
+# ============================================
+networks:
+  inventario-network:
+    driver: bridge
